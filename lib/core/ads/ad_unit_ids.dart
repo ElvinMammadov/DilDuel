@@ -18,7 +18,7 @@ abstract final class AdUnitIds {
   );
   static const String _iosBanner = String.fromEnvironment(
     'ADMOB_BANNER_IOS',
-    defaultValue: 'ca-app-pub-5853546703249054/8609431335',
+    defaultValue: 'ca-app-pub-5853546703249054/3452060074',
   );
 
   /// The banner ad unit for the current platform and build mode.

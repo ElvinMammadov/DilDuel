@@ -4,6 +4,8 @@ import 'package:flutter_dic/features/search/domain/entities/word.dart';
 import 'package:flutter_dic/features/training/training.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/fake_analytics_service.dart';
+
 class _FakeProgressRepository implements TrainingProgressRepository {
   final List<(String, int)> saved = <(String, int)>[];
 
@@ -23,7 +25,8 @@ class _FakeProgressRepository implements TrainingProgressRepository {
 
 /// Exposes [emit] so tests can start from a known state without a database.
 class _TestTrainingCubit extends TrainingCubit {
-  _TestTrainingCubit(super.repository);
+  _TestTrainingCubit(TrainingProgressRepository repository)
+      : super(repository, FakeAnalyticsService());
 
   void seed(TrainingState state) => emit(state);
 }

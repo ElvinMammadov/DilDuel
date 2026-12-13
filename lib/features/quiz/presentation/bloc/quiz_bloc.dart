@@ -9,13 +9,17 @@ class QuizBloc extends Cubit<QuizState> {
   /// Repository for persisting and syncing quiz results
   final QuizResultRepository quizResultRepository;
 
+  final AnalyticsService _analytics;
+
   String? _currentDicType;
 
   /// Creates a new [QuizBloc] instance
   QuizBloc({
     required this.repository,
     required this.quizResultRepository,
-  }) : super(QuizInitial());
+    required AnalyticsService analytics,
+  })  : _analytics = analytics,
+        super(QuizInitial());
 
   /// Starts a new quiz session with the given dictionary type
   ///
@@ -28,11 +32,10 @@ class QuizBloc extends Cubit<QuizState> {
 
     result.fold(
       (Failure failure) => emit(QuizError('Failed to load quiz words')),
-      (List<QuizWord> words) => emit(QuizInProgress(
-        words: words,
-        currentIndex: 0,
-        score: 0,
-      )),
+      (List<QuizWord> words) {
+        _logStarted(dicType);
+        emit(QuizInProgress(words: words, currentIndex: 0, score: 0));
+      },
     );
   }
 
@@ -71,6 +74,7 @@ class QuizBloc extends Cubit<QuizState> {
         answers: newAnswers,
       );
       await quizResultRepository.insertQuizResult(result);
+      _logCompleted(newScore, currentState.words.length);
 
       emit(QuizComplete(
         totalQuestions: currentState.words.length,
@@ -99,13 +103,31 @@ class QuizBloc extends Cubit<QuizState> {
 
     result.fold(
       (Failure failure) => emit(QuizError('Failed to load quiz words')),
-      (List<QuizWord> words) => emit(QuizInProgress(
-        words: words,
-        currentIndex: 0,
-        score: 0,
-      )),
+      (List<QuizWord> words) {
+        _logStarted(_currentDicType!);
+        emit(QuizInProgress(words: words, currentIndex: 0, score: 0));
+      },
     );
   }
+
+  void _logStarted(String dicType) => unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.quizStarted,
+          parameters: <String, Object>{AnalyticsParams.dicType: dicType},
+        ),
+      );
+
+  void _logCompleted(int score, int total) => unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.quizCompleted,
+          parameters: <String, Object>{
+            AnalyticsParams.dicType: _currentDicType ?? '',
+            AnalyticsParams.score: score,
+            AnalyticsParams.totalQuestions: total,
+            AnalyticsParams.percentage: (score * 100 / total).round(),
+          },
+        ),
+      );
 
   /// Cancels the current quiz and returns to the initial state
   void cancelQuiz() {

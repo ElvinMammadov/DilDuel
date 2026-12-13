@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dic/core/ads/banner_ad_slot.dart';
+import 'package:flutter_dic/core/analytics/analytics_service.dart';
+import 'package:flutter_dic/core/di/dependency_injection.dart';
 import 'package:flutter_dic/core/state/ads_cubit.dart';
 import 'package:flutter_dic/core/state/ads_state.dart';
 import 'package:flutter_dic/core/theme/app_colors.dart';
@@ -39,9 +41,15 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     // The consent form needs a visible screen to present on.
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => unawaited(context.read<AdsCubit>().init()),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(context.read<AdsCubit>().init());
+      unawaited(
+        sl<AnalyticsService>().setUserProperty(
+          AnalyticsUserProperties.appLanguage,
+          context.locale.languageCode,
+        ),
+      );
+    });
   }
 
   /// Search always shows the banner; the other tabs show it only inside a

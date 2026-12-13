@@ -18,6 +18,7 @@ class AuthCubit extends Cubit<AuthState> {
     this._trainingProgressRepository,
     this._listeningResultRepository,
     this._prefs,
+    this._analytics,
   ) : super(const AuthInitial());
 
   /// Preference key holding the uid of the account whose data is in the
@@ -31,6 +32,7 @@ class AuthCubit extends Cubit<AuthState> {
   final TrainingProgressRepository _trainingProgressRepository;
   final ListeningResultRepository _listeningResultRepository;
   final SharedPreferences _prefs;
+  final AnalyticsService _analytics;
   StreamSubscription<AuthUser?>? _authSub;
   bool _isDeletingAccount = false;
 
@@ -43,6 +45,12 @@ class AuthCubit extends Cubit<AuthState> {
   void init() {
     _authSub = _authRepository.authStateChanges.listen(
       (AuthUser? user) async {
+        unawaited(
+          _analytics.setUserProperty(
+            AnalyticsUserProperties.authState,
+            user == null ? AuthStateValues.guest : AuthStateValues.signedIn,
+          ),
+        );
         if (user != null) {
           await _onUserSignedIn(user);
         } else {
@@ -108,6 +116,13 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  void _logLogin(String method) => unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.login,
+          parameters: <String, Object>{AnalyticsParams.method: method},
+        ),
+      );
+
   bool get isSignedIn => state is AuthAuthenticated;
 
   AuthUser? get currentUser =>
@@ -119,6 +134,7 @@ class AuthCubit extends Cubit<AuthState> {
     emit(const AuthLoading());
     try {
       await _authRepository.signInWithGoogle();
+      _logLogin('google');
       // Auth stream emits AuthAuthenticated automatically.
     } on SignInCancelledException {
       emit(const AuthUnauthenticated());
@@ -134,6 +150,7 @@ class AuthCubit extends Cubit<AuthState> {
     emit(const AuthLoading());
     try {
       await _authRepository.signInWithApple();
+      _logLogin('apple');
     } on SignInCancelledException {
       emit(const AuthUnauthenticated());
     } on SignInWithAppleAuthorizationException catch (e) {
@@ -158,6 +175,7 @@ class AuthCubit extends Cubit<AuthState> {
     emit(const AuthLoading());
     try {
       await _authRepository.signInWithEmailAndPassword(email, password);
+      _logLogin('email');
     } on fb.FirebaseAuthException catch (e) {
       emit(AuthError(_mapFirebaseError(e)));
     } catch (e) {
@@ -175,6 +193,12 @@ class AuthCubit extends Cubit<AuthState> {
     try {
       await _authRepository.registerWithEmailAndPassword(
           email, password, displayName);
+      unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.signUp,
+          parameters: <String, Object>{AnalyticsParams.method: 'email'},
+        ),
+      );
     } on fb.FirebaseAuthException catch (e) {
       emit(AuthError(_mapFirebaseError(e)));
     } catch (e) {

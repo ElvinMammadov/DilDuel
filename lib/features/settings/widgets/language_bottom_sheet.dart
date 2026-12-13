@@ -25,6 +25,12 @@ class _LanguageBottomSheetState extends State<LanguageBottomSheet> {
     final String selected = _selectedLanguage;
     // The snackbar below must be translated after the new language is loaded.
     await context.setLocale(Locale(selected));
+    unawaited(
+      sl<AnalyticsService>().setUserProperty(
+        AnalyticsUserProperties.appLanguage,
+        selected,
+      ),
+    );
     rebuildAllElements();
     final String langName = selected == 'az'
         ? 'settings.language_azerbaijani'.tr()

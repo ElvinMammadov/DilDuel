@@ -2,9 +2,11 @@ part of bookmarks;
 
 @injectable
 class BookmarksBloc extends Cubit<BookmarksState> {
-  BookmarksBloc(this._repository) : super(BookmarksInitial());
+  BookmarksBloc(this._repository, this._analytics)
+      : super(BookmarksInitial());
 
   final BookmarkRepository _repository;
+  final AnalyticsService _analytics;
 
   Future<void> loadBookmarks() async {
     emit(BookmarksLoading());
@@ -40,6 +42,7 @@ class BookmarksBloc extends Cubit<BookmarksState> {
   Future<void> addBookmark(Word word) async {
     try {
       await _repository.addBookmark(word);
+      unawaited(_analytics.logEvent(AnalyticsEvents.bookmarkAdded));
       await loadBookmarks();
     } catch (e) {
       emit(BookmarksError(e.toString()));

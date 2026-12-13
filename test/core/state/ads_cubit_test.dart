@@ -4,6 +4,8 @@ import 'package:flutter_dic/core/state/ads_cubit.dart';
 import 'package:flutter_dic/core/state/ads_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/fake_analytics_service.dart';
+
 class _FakeAdConsent implements AdConsent {
   AdConsentResult onGather = (
     canRequestAds: true,
@@ -27,11 +29,13 @@ class _FakeAdConsent implements AdConsent {
 
 void main() {
   late _FakeAdConsent consent;
+  late FakeAnalyticsService analytics;
   late AdsCubit cubit;
 
   setUp(() {
     consent = _FakeAdConsent();
-    cubit = AdsCubit(consent);
+    analytics = FakeAnalyticsService();
+    cubit = AdsCubit(consent, analytics);
   });
 
   tearDown(() => cubit.close());
@@ -70,6 +74,29 @@ void main() {
     await cubit.showPrivacyOptions();
 
     check(cubit.state.canRequestAds).isFalse();
+  });
+
+  test('measurement is switched on when consent allows it', () async {
+    await cubit.init();
+
+    check(analytics.consentChanges).deepEquals(<bool>[true]);
+  });
+
+  test('measurement stays off for a user who declines', () async {
+    consent.onGather = (canRequestAds: false, privacyOptionsRequired: true);
+
+    await cubit.init();
+
+    check(analytics.consentChanges).deepEquals(<bool>[false]);
+  });
+
+  test('withdrawing consent in privacy options switches measurement off',
+      () async {
+    await cubit.init();
+
+    await cubit.showPrivacyOptions();
+
+    check(analytics.consentChanges).deepEquals(<bool>[true, false]);
   });
 
   test('training and quiz flags are independent of consent', () async {

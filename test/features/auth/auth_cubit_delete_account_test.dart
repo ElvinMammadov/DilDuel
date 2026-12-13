@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
+import '../../helpers/fake_analytics_service.dart';
+
 class _FakeAuthRepository extends Fake implements AuthRepository {
   _FakeAuthRepository(this.events);
 
@@ -60,6 +62,7 @@ void main() {
       _FakeTrainingRepository(events),
       _FakeListeningResults(),
       await SharedPreferences.getInstance(),
+      FakeAnalyticsService(),
     );
   });
 

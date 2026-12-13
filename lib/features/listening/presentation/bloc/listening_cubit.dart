@@ -5,10 +5,12 @@ class ListeningCubit extends Cubit<ListeningState> {
   ListeningCubit(
     this._localDataSource,
     this._listeningResultRepository,
+    this._analytics,
   ) : super(ListeningInitial());
 
   final WordLocalDataSource _localDataSource;
   final ListeningResultRepository _listeningResultRepository;
+  final AnalyticsService _analytics;
   final Random _random = Random();
 
   bool _isValidString(String? s) => s != null && s.trim().isNotEmpty;
@@ -61,6 +63,7 @@ class ListeningCubit extends Cubit<ListeningState> {
         return;
       }
 
+      unawaited(_analytics.logEvent(AnalyticsEvents.listeningStarted));
       emit(ListeningInProgress(
         questions: questions,
         currentIndex: 0,
@@ -103,6 +106,17 @@ class ListeningCubit extends Cubit<ListeningState> {
         answers: newAnswers,
       );
       await _listeningResultRepository.insertListeningResult(result);
+      unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.listeningCompleted,
+          parameters: <String, Object>{
+            AnalyticsParams.score: newScore,
+            AnalyticsParams.totalQuestions: current.questions.length,
+            AnalyticsParams.percentage:
+                (newScore * 100 / current.questions.length).round(),
+          },
+        ),
+      );
       emit(ListeningComplete(
         score: newScore,
         totalQuestions: current.questions.length,

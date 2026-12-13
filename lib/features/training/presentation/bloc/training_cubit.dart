@@ -32,9 +32,11 @@ class TrainingCubit extends Cubit<TrainingState> {
   /// detect that a newer call has superseded them and bail out early.
   int _initGeneration = 0;
 
-  TrainingCubit(this._progressRepository) : super(TrainingInitial());
+  TrainingCubit(this._progressRepository, this._analytics)
+      : super(TrainingInitial());
 
   final TrainingProgressRepository _progressRepository;
+  final AnalyticsService _analytics;
 
   /// Loads per-level stats from the DB and restores the last active session.
   Future<void> init() async {
@@ -58,6 +60,12 @@ class TrainingCubit extends Cubit<TrainingState> {
 
   /// Loads words for [level], resuming from the previously saved position.
   Future<void> loadLevel(String level) async {
+    unawaited(
+      _analytics.logEvent(
+        AnalyticsEvents.trainingOpened,
+        parameters: <String, Object>{AnalyticsParams.deck: level},
+      ),
+    );
     final int savedIndex = savedIndices[level] ?? 0;
     await _doLoad(level, startIndex: savedIndex);
   }

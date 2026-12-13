@@ -44,6 +44,7 @@ dependencies:
   google_mobile_ads: ^7.0.0
   app_tracking_transparency: ^2.0.7
   intl: ^0.20.2
+  lottie: ^3.3.3
 
 dev_dependencies:
   flutter_test:
@@ -93,3 +94,4 @@ flutter:
     - assets/luget.db
     - assets/training_topics.json
     - assets/translations/
+    - assets/animations/

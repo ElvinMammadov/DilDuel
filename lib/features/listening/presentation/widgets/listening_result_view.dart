@@ -23,6 +23,7 @@ class ListeningResultView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
+            ResultAnimation(percentage: percentage),
             Container(
               width: Dimensions.itemHeight88,
               height: Dimensions.itemHeight88,

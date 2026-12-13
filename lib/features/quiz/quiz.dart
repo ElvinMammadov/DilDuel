@@ -27,6 +27,7 @@ import 'package:flutter_dic/core/theme/app_colors.dart';
 import 'package:flutter_dic/core/theme/app_text_styles.dart';
 import 'package:flutter_dic/core/utils/dimensions.dart';
 import 'package:flutter_dic/features/shared/widgets/answer_options.dart';
+import 'package:flutter_dic/features/shared/widgets/result_animation.dart';
 import 'package:flutter_dic/features/auth/auth.dart';
 import 'package:flutter_dic/features/quiz/domain/entities/quiz_word.dart';
 import 'package:flutter_dic/features/quiz/domain/models/quiz_result.dart';

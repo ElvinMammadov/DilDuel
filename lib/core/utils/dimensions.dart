@@ -34,6 +34,7 @@ class Dimensions {
   static const double itemHeight65 = 65.0;
   static const double itemHeight72 = 72.0;
   static const double itemHeight88 = 88.0;
+  static const double itemHeight160 = 160.0;
   static const double itemHeight95 = 95.0;
 
   static const double itemWidth1 = 1.0;

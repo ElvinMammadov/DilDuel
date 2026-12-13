@@ -21,6 +21,7 @@ import 'package:flutter_dic/core/theme/app_colors.dart';
 import 'package:flutter_dic/core/theme/app_text_styles.dart';
 import 'package:flutter_dic/core/utils/dimensions.dart';
 import 'package:flutter_dic/features/shared/widgets/answer_options.dart';
+import 'package:flutter_dic/features/shared/widgets/result_animation.dart';
 import 'package:flutter_dic/features/search/domain/entities/word.dart';
 import 'package:injectable/injectable.dart';
 

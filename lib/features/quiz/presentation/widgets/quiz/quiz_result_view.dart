@@ -28,6 +28,7 @@ class QuizResultView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
+            ResultAnimation(percentage: percentage),
             // Score circle
             Container(
               width: Dimensions.itemHeight88,
